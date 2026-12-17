@@ -430,6 +430,8 @@ const ring2=new T3.Mesh(new T3.RingGeometry(.58,.74,36),new T3.MeshBasicMaterial
 const ring=new T3.Mesh(new T3.RingGeometry(.58,.74,36),new T3.MeshBasicMaterial({color:0xffc21a,transparent:true,opacity:.95}));ring.rotation.x=-PI/2;scene.add(ring);
 const aimR=new T3.Mesh(new T3.RingGeometry(.35,.48,28),new T3.MeshBasicMaterial({color:0xe5483b,transparent:true,opacity:.8}));aimR.rotation.x=-PI/2;scene.add(aimR);
 let aimPt=null;
+const tgtM=new T3.Group();{const mk=(r,h,c)=>{const m=new T3.Mesh(new T3.ConeGeometry(r,h,24),new T3.MeshBasicMaterial({color:c,depthTest:false,transparent:true}));m.rotation.x=PI;m.renderOrder=20;return m};const o=mk(.46,.82,0x1b2a4a),i=mk(.34,.64,0xffc21a);i.position.y=.04;i.renderOrder=21;tgtM.add(o,i);tgtM.visible=false;scene.add(tgtM)}
+function lockAim(cx0,cy0){const r=cv.getBoundingClientRect(),f=kidAt(cx0-r.left,cy0-r.top,theirs(),30);S.tgt=f||null;if(f)aimPt=[f.x,f.z];else{const g=groundAt(cx0,cy0);if(g)aimPt=g}}
 const trajDots=[];{const g=new T3.SphereGeometry(.07,8,6),m=new T3.MeshBasicMaterial({color:0xe5483b,transparent:true,opacity:.85});for(let i=0;i<16;i++){const d=new T3.Mesh(g,m);d.visible=false;scene.add(d);trajDots.push(d)}}
 function showTraj(k,tx,tz,pw){const dx=tx-k.x,dz=tz-k.z,dd=Math.hypot(dx,dz)||1,dist=Math.min(dd,throwDist(1)),ux=dx/dd,uz=dz/dd,h=1.1,th=.85-.6*pw;
   const v=Math.sqrt(-G*dist*dist/(2*Math.cos(th)**2*(dist*Math.tan(th)+h))),vh=v*Math.cos(th),vy=v*Math.sin(th),ft=dist/vh;
@@ -613,9 +615,10 @@ function draw(){PT=0;
   for(const k of S.kids)pose(k);for(const f of S.fans)pose(f);
   const s=S.sel,show=s&&!s.ko&&(S.mode==='play');
   ring.visible=!!show;if(show){ring.position.set(s.x,.03,s.z);const p=1+.07*Math.sin(S.t*8);ring.scale.setScalar(p)}
+  const tg=show&&s.charging&&S.tgt&&!S.tgt.ko?S.tgt:null;if(tg)aimPt=[tg.x,tg.z];tgtM.visible=!!tg;if(tg){tgtM.position.set(tg.x,3.1+.25*Math.abs(Math.sin(S.t*7)),tg.z);tgtM.scale.setScalar(1.45)}
   const flash=S.fx2&&S.fx2.t>0;
   if(flash){S.fx2.t-=1/60;aimR.visible=true;aimR.position.set(S.fx2.x,.04,S.fx2.z);aimR.material.opacity=Math.max(0,S.fx2.t*1.6)}else aimR.visible=!!(show&&s.charging&&aimPt);
-  if(!flash&&aimR.visible){aimR.material.opacity=.8;const lp=showTraj(s,aimPt[0],aimPt[1],s.charge);aimR.position.set(lp[0],.04,lp[1])}else hideTraj();
+  if(!flash&&aimR.visible){aimR.material.opacity=.8;aimR.scale.setScalar(tg?1.7:1);const lp=showTraj(s,aimPt[0],aimPt[1],s.charge);aimR.position.set(lp[0],.04,lp[1])}else hideTraj();
   R.render(scene,cam);
   // meter
   const m=$('meter');
@@ -677,7 +680,8 @@ function ready(k){return k&&!k.ko&&k.stun<=0&&k.rel<=0&&!(k.atk>0)}
 function shooter(tx,tz){const s=S.sel;if(ready(s))return s;let b=null,bd=1e9;for(const k of mine())if(ready(k)){const d=Math.hypot(k.x-tx,k.z-tz);if(d<bd){bd=d;b=k}}return b}
 function tapThrow(cx0,cy0,pw=0){
   const r=cv.getBoundingClientRect(),X=cx0-r.left,Y=cy0-r.top;
-  const foe=kidAt(X,Y,theirs(),18);let tx,tz;
+  const lk=S.tgt&&!S.tgt.ko&&S.tgt.team===1-PT?S.tgt:null;S.tgt=null;
+  const foe=lk||kidAt(X,Y,theirs(),18);let tx,tz;
   if(foe){tx=foe.x;tz=foe.z;
     // up close? brawl instead of throwing
     let br=null,bd=MELEE;for(const k of mine())if(!k.ko&&k.stun<=0&&!(k.atk>0)){const d=Math.hypot(k.x-tx,k.z-tz);if(d<bd){bd=d;br=k}}
@@ -702,7 +706,7 @@ cv.addEventListener('pointerdown',e=>{
   pd=PDS[e.pointerId]={x:e.clientX,y:e.clientY,id:e.pointerId,kid:k,drag:false,cx:e.clientX,cy:e.clientY,team:PT,t0:performance.now(),hist:[[performance.now(),e.clientX,e.clientY]]};
   if(k)select(k);
   else if(S.two){}
-  else{aimPt=groundAt(e.clientX,e.clientY);const g=aimPt,foe=kidAt(X,Y,theirs(),18);pd.their=!!foe||(g&&SP(g[0],g[1])[0]<0);
+  else{lockAim(e.clientX,e.clientY);const g=aimPt,foe=kidAt(X,Y,theirs(),18);pd.their=!!foe||(g&&SP(g[0],g[1])[0]<0);
     if(foe){let near=false;for(const q of mine())if(!q.ko&&Math.hypot(q.x-foe.x,q.z-foe.z)<MELEE)near=true;if(near)pd.their=false,pd.brawl=true}
     clearTimeout(S.holdT);if(pd.their)S.holdT=setTimeout(()=>{if(!pd||pd.kid||!aimPt)return;const s=shooter(aimPt[0],aimPt[1]);if(s){S.sel=s;s.charging=true;s.charge=0;s.tx=null;snd('pack',.7)}else{const q=S.sel;if(q&&!q.ko)bubble(q,'Packing snow…',.7)}},120)}
   try{cv.setPointerCapture(e.pointerId)}catch(err){}
@@ -712,7 +716,7 @@ cv.addEventListener('pointermove',e=>{
   pd=PDS[e.pointerId];if(!pd)return;PT=pd.team;try{moveP(e)}finally{PT=0}});
 function moveP(e){
   const now=performance.now();pd.hist.push([now,e.clientX,e.clientY]);while(pd.hist.length>2&&now-pd.hist[0][0]>120)pd.hist.shift();
-  pd.cx=e.clientX;pd.cy=e.clientY;if(!pd.kid){const g=groundAt(e.clientX,e.clientY);if(g)aimPt=g}
+  pd.cx=e.clientX;pd.cy=e.clientY;if(!pd.kid)lockAim(e.clientX,e.clientY)
   if(pd.kid&&!pd.kid.ko){if(!pd.drag&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>8&&now-pd.t0>150)pd.drag=true;if(pd.drag)dragTo(pd.kid,e.clientX,e.clientY)}
   else if(!pd.kid&&!pd.their&&!pd.brawl&&S.sel&&!S.sel.ko){if(!pd.drag&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>14)pd.drag=true;if(pd.drag)dragTo(S.sel,e.clientX,e.clientY)}
 }
@@ -759,7 +763,7 @@ addEventListener('keydown',e=>{
   keys[e.key]=true;
   if(e.key==='Tab'){const m=mine();if(m.length)select(m[(m.indexOf(S.sel)+1)%m.length]);return}
   if(/^[1-9]$/.test(e.key)){select(S.kids.find(k=>!k.team&&k.i===+e.key-1));return}
-  if(e.key===' '&&!e.repeat){const f=S.sel&&nearestFoe(S.sel);if(f&&Math.hypot(f.x-S.sel.x,f.z-S.sel.z)<MELEE){melee(S.sel,f);return}if(f)aimPt=[f.x,f.z];startCharge()}
+  if(e.key===' '&&!e.repeat){const f=S.sel&&nearestFoe(S.sel);if(f&&Math.hypot(f.x-S.sel.x,f.z-S.sel.z)<MELEE){melee(S.sel,f);return}if(f){aimPt=[f.x,f.z];S.tgt=f}startCharge()}
 });
 addEventListener('keyup',e=>{
   keys[e.key]=false;
@@ -772,7 +776,7 @@ cv.addEventListener('pointerdown',()=>{if(S.mode==='intro'&&S.introT>1.4&&S.intr
 
 /* ---------- loop & boot ---------- */
 let last=0,rt;
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!S.paused)step(dt);if(S.sel&&S.sel.charging&&S.kb&&!pd&&aimPt){const ax=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),az=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);if(ax||az){const m=Math.hypot(ax,az);aimPt=[aimPt[0]+ax/m*9*dt,aimPt[1]+az/m*9*dt]}}hud();draw();requestAnimationFrame(loop)}
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(!S.paused)step(dt);if(S.sel&&S.sel.charging&&S.kb&&!pd&&aimPt){const ax=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),az=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);if(ax||az){const m=Math.hypot(ax,az);S.tgt=null;aimPt=[aimPt[0]+ax/m*9*dt,aimPt[1]+az/m*9*dt]}}hud();draw();requestAnimationFrame(loop)}
 addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(S.mode==='title'||S.mode==='over')setupLevel();else frame();setTip()},150)});
 function boot(d){
   S.best=Math.max(d?.best||0,lsBest);S.level=Math.min(12,d?.level||1);
