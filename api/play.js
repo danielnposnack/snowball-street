@@ -6,7 +6,7 @@ const H = { 'content-type': 'application/json', 'cache-control': 'no-store' };
 export async function GET() {
   try {
     const { data } = await readStats();
-    return new Response(JSON.stringify({ plays: data.plays || 0 }), { headers: H });
+    return new Response(JSON.stringify({ plays: data.plays || 0, last: data.last ? data.last.ref : null }), { headers: H });
   } catch (e) {
     return new Response(JSON.stringify({ plays: null }), { status: 500, headers: H });
   }
@@ -18,7 +18,7 @@ export async function POST(req) {
   try { const b = await req.json(); ref = cleanRef(b && b.ref); } catch {}
   try {
     const data = await addPlay(ref);
-    return new Response(JSON.stringify({ plays: data.plays }), { headers: H });
+    return new Response(JSON.stringify({ plays: data.plays, last: ref }), { headers: H });
   } catch (e) {
     return new Response(JSON.stringify({ plays: null }), { status: 500, headers: H });
   }

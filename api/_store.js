@@ -34,6 +34,7 @@ export async function addPlay(ref) {
     data.refs = trim(data.refs, 300);
     data.days = data.days || {};
     data.days[day] = (data.days[day] || 0) + 1;
+    data.last = { ref, at: new Date().toISOString() };
     const dk = Object.keys(data.days).sort();
     if (dk.length > 400) for (const k of dk.slice(0, dk.length - 400)) delete data.days[k];
     try {

@@ -75,7 +75,7 @@ kbd{font:600 13px Fredoka,sans-serif;background:#eef2f8;border:1px solid #cdd7e6
 .alt{display:block;margin:10px auto 0;background:none;border:0;color:#41506a;font:500 15px Fredoka,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
 .keys{font-size:13px;color:#6a7891;margin-top:10px}
 .best{font-size:14px;color:#6a7891;margin-top:6px}
-.plays{color:#1f8a46;font-weight:600}
+.plays{color:#1f8a46;font-weight:600;font-size:15px;margin-top:10px;background:#eef8f1;border-radius:12px;padding:7px 12px}.plays .from{color:#4c6a57;font-weight:500;font-size:13.5px}
 .devs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:2px 0 10px}.devs i{font-style:normal}.devs span{background:#eaf5ee;color:#1f6b3a;border:1.5px solid #bfe3cb;border-radius:999px;padding:3px 11px;font-size:14px;font-weight:600;white-space:nowrap}.plays:empty{display:none}
 @media(max-width:420px){.devs{gap:5px}.devs span{font-size:13px;padding:2px 9px}.devs .nd{display:none}}
 #load{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;color:var(--sky)}
@@ -688,10 +688,13 @@ function save(){try{localStorage.setItem('ssBest3d',S.best)}catch(e){}}
 /* ---------- play counter (only on the real site) ---------- */
 const SITE=/(^|\.)snowballstreet\.com$|\.vercel\.app$/.test(location.hostname);
 const REF=(()=>{try{const q=new URLSearchParams(location.search),u=q.get('utm_source')||q.get('ref');if(u)return u;const r=document.referrer?new URL(document.referrer).hostname:'';return r&&r!==location.hostname?r:'direct'}catch(e){return 'direct'}})();
-function showPlays(n){if(n)$('plays').textContent=`🎯 ${n.toLocaleString()} ${n===1?'kid has':'kids have'} joined the fight`}
-if(SITE)fetch('/api/play',{cache:'no-store'}).then(r=>r.json()).then(d=>showPlays(d.plays)).catch(()=>{});
+function showPlays(n,last){if(n==null)return;const el=$('plays');
+  if(!n){el.textContent='🎯 Be the first kid to join the fight!';return}
+  const from=!last?'':last==='direct'?'a direct link':last;
+  el.innerHTML=`🎯 <b>${n.toLocaleString()}</b> ${n===1?'kid has':'kids have'} joined the fight`+(from?`<br><span class="from">Latest player came from <b>${from.replace(/[<>&]/g,'')}</b></span>`:'')}
+if(SITE)fetch('/api/play',{cache:'no-store'}).then(r=>r.json()).then(d=>showPlays(d.plays,d.last)).catch(()=>{});
 function countPlay(){if(!SITE)return;try{if(localStorage.getItem('ssCounted'))return;localStorage.setItem('ssCounted','1')}catch(e){}
-  fetch('/api/play',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ref:REF}),keepalive:true}).then(r=>r.json()).then(d=>showPlays(d.plays)).catch(()=>{})}
+  fetch('/api/play',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ref:REF}),keepalive:true}).then(r=>r.json()).then(d=>showPlays(d.plays,d.last)).catch(()=>{})}
 $('two').onclick=()=>{countPlay();if(S.ov==='p2'){S.two=false;showOv('title');return}S.two=true;startLevel()};
 $('go').onclick=()=>{countPlay();const k=S.ov;if(k==='title')S.two=false;if(k==='pause'){hideOv();S.paused=false;murmur(true);return}if(k==='won'){S.best=Math.max(S.best,S.level);S.level=S.level>=MAXL?1:S.level+1;save()}startLevel()};
 $('alt').onclick=()=>{S.level=1;startLevel()};
