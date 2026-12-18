@@ -6,7 +6,7 @@ const H = { 'content-type': 'application/json', 'cache-control': 'no-store' };
 export async function GET() {
   try {
     const { data } = await readStats();
-    return new Response(JSON.stringify({ plays: data.plays || 0, last: data.last ? data.last.ref : null }), { headers: H });
+    return new Response(JSON.stringify({ plays: data.plays || 0, last: data.last ? data.last.ref : (Object.entries(data.refs || {}).sort((a, b) => b[1] - a[1])[0] || [null])[0] }), { headers: H });
   } catch (e) {
     return new Response(JSON.stringify({ plays: null }), { status: 500, headers: H });
   }
