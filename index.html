@@ -48,6 +48,8 @@ header button:hover{background:rgba(255,255,255,.2)}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 main{flex:1;position:relative;background:var(--snow);overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#live{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:3;background:rgba(255,255,255,.92);color:#17325c;border:2px solid #1f8a46;font-size:14px;font-weight:600;padding:4px 14px;border-radius:999px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.15);max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis}#live b{color:#1f8a46}
+@media(max-width:420px){#live{font-size:12.5px;padding:3px 11px}}
 #tip{position:absolute;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(23,50,92,.82);color:#fff;font-size:16px;padding:8px 16px;border-radius:999px;white-space:nowrap;pointer-events:none;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
 #ban{position:absolute;left:0;right:0;top:36%;text-align:center;font-size:clamp(40px,9vw,78px);font-weight:700;color:#fff;-webkit-text-stroke:3px var(--sky);paint-order:stroke;pointer-events:none;opacity:0;line-height:1}
 #ban.on{animation:pop 1.3s ease-out forwards}
@@ -99,6 +101,7 @@ kbd{font:600 13px Fredoka,sans-serif;background:#eef2f8;border:1px solid #cdd7e6
   <div id="meter" hidden aria-label="Throw power"><b id="mf"></b></div>
   <div id="ban"></div>
   <button id="fight" hidden aria-label="Fight">👊 FIGHT!</button>
+  <div id="live" hidden></div>
   <div id="tip">Tap a kid · tap snow to walk · hold to throw</div>
   <div class="ov" id="ov" hidden>
     <div class="card">
@@ -692,10 +695,13 @@ function save(){try{localStorage.setItem('ssBest3d',S.best)}catch(e){}}
 const SITE=/(^|\.)snowballstreet\.com$|\.vercel\.app$/.test(location.hostname);
 const REF=(()=>{try{const q=new URLSearchParams(location.search),u=q.get('utm_source')||q.get('ref');if(u)return u;const r=document.referrer?new URL(document.referrer).hostname:'';return r&&r!==location.hostname?r:'direct'}catch(e){return 'direct'}})();
 function showPlays(n,last){if(n==null)return;const el=$('plays');
-  if(!n){el.textContent='🎯 Be the first kid to join the fight!';return}
+  if(!n){el.textContent='🎯 Be the first kid to join the fight!';$('live').hidden=false;$('live').textContent='🎯 Be the first player!';return}
   const from=!last?'':last==='direct'?'a direct link':last;
-  el.innerHTML=`🎯 <b>${n.toLocaleString()}</b> ${n===1?'kid has':'kids have'} joined the fight`+(from?`<br><span class="from">Latest player came from <b>${from.replace(/[<>&]/g,'')}</b></span>`:'')}
-if(SITE)fetch('/api/play',{cache:'no-store'}).then(r=>r.json()).then(d=>showPlays(d.plays,d.last)).catch(()=>{});
+  const f=from.replace(/[<>&]/g,'');
+  el.innerHTML=`🎯 <b>${n.toLocaleString()}</b> ${n===1?'kid has':'kids have'} joined the fight`+(f?`<br><span class="from">Latest player came from <b>${f}</b></span>`:'');
+  const lv=$('live');lv.hidden=false;lv.innerHTML=`🎯 <b>${n.toLocaleString()}</b> ${n===1?'player':'players'}`+(f?` · latest from <b>${f}</b>`:'')}
+function pullPlays(){if(SITE)fetch('/api/play',{cache:'no-store'}).then(r=>r.json()).then(d=>showPlays(d.plays,d.last)).catch(()=>{})}
+pullPlays();if(SITE)setInterval(()=>{if(!document.hidden)pullPlays()},45000);
 function countPlay(){if(!SITE)return;try{if(localStorage.getItem('ssCounted'))return;localStorage.setItem('ssCounted','1')}catch(e){}
   fetch('/api/play',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({ref:REF}),keepalive:true}).then(r=>r.json()).then(d=>showPlays(d.plays,d.last)).catch(()=>{})}
 $('two').onclick=()=>{countPlay();if(S.ov==='p2'){S.two=false;showOv('title');return}S.two=true;startLevel()};
