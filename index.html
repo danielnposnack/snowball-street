@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Snowball Street – Free Snowball Fight Game for Phone &amp; Desktop</title>
-<meta name="description" content="Play Snowball Street free in your browser: a cartoon 3D snowball fight on phone or desktop. Drag your kids, throw, punch and smoosh through 12 levels, or play 2 players on one screen.">
+<meta name="description" content="Play Snowball Street free on phone or desktop, no download: a cartoon 3D snowball fight in your browser. Drag your kids, throw, punch and smoosh through 12 levels, or play 2 players on one screen.">
 <link rel="canonical" href="https://snowballstreet.com/">
 <meta name="theme-color" content="#17325c">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Snowball Street">
 <meta property="og:url" content="https://snowballstreet.com/">
 <meta property="og:title" content="Snowball Street – Free Snowball Fight Game">
-<meta property="og:description" content="A cartoon 3D snowball fight you can play right in your browser. 12 levels, trash-talking kids, and 2-player mode.">
+<meta property="og:description" content="A cartoon 3D snowball fight that works on phone and desktop, right in your browser. No download. 12 levels, trash-talking kids, and 2-player mode.">
 <meta property="og:image" content="https://snowballstreet.com/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Snowball Street – Free Snowball Fight Game">
-<meta name="twitter:description" content="A cartoon 3D snowball fight you can play right in your browser. 12 levels and 2-player mode.">
+<meta name="twitter:description" content="A cartoon 3D snowball fight for phone and desktop. Free, no download. 12 levels and 2-player mode.">
 <meta name="twitter:image" content="https://snowballstreet.com/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -75,7 +75,9 @@ kbd{font:600 13px Fredoka,sans-serif;background:#eef2f8;border:1px solid #cdd7e6
 .alt{display:block;margin:10px auto 0;background:none;border:0;color:#41506a;font:500 15px Fredoka,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
 .keys{font-size:13px;color:#6a7891;margin-top:10px}
 .best{font-size:14px;color:#6a7891;margin-top:6px}
-.plays{color:#1f8a46;font-weight:600}.plays:empty{display:none}
+.plays{color:#1f8a46;font-weight:600}
+.devs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:2px 0 10px}.devs i{font-style:normal}.devs span{background:#eaf5ee;color:#1f6b3a;border:1.5px solid #bfe3cb;border-radius:999px;padding:3px 11px;font-size:14px;font-weight:600;white-space:nowrap}.plays:empty{display:none}
+@media(max-width:420px){.devs{gap:5px}.devs span{font-size:13px;padding:2px 9px}.devs .nd{display:none}}
 #load{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;color:var(--sky)}
 @media(max-width:560px){header h1{font-size:17px}.team i{width:11px;height:11px;border-width:1.5px}.card{padding:18px 18px 16px}.card h2{font-size:30px}.card p{font-size:15px;margin-bottom:10px}.how{font-size:15px;gap:8px;margin-bottom:14px}.how svg{width:32px;height:32px}#rd{display:none}.card h2{font-size:34px}}
 @media(prefers-reduced-motion:reduce){#ban.on{animation-duration:.01s}}
@@ -101,6 +103,7 @@ kbd{font:600 13px Fredoka,sans-serif;background:#eef2f8;border:1px solid #cdd7e6
   <div class="ov" id="ov" hidden>
     <div class="card">
       <h2 id="ovh">Snowball Street</h2>
+      <div class="devs" id="devs"><span>📱 Phone</span><span>💻 Desktop</span><span>⚡ Free<i class="nd"> · no download</i></span></div>
       <p id="ovp">Your 3 red kids vs. the green gang. 3 hits knocks a kid flat.</p>
       <ul class="how" id="how">
         
@@ -667,7 +670,7 @@ let banT;
 function banner(t){const b=$('ban');b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(banT);banT=setTimeout(()=>b.classList.remove('on'),1400)}
 function showOv(kind){
   $('ov').hidden=false;S.ov=kind;
-  $('how').hidden=kind!=='title';$('keys').hidden=kind!=='title'||!S.kb;
+  $('how').hidden=kind!=='title';$('devs').hidden=kind!=='title';$('keys').hidden=kind!=='title'||!S.kb;
   $('alt').hidden=!(S.level>1&&(kind==='lost'||kind==='title'));$('salt').hidden=kind!=='title'&&kind!=='pause';
   $('bst').textContent=S.best?`Best: cleared ${S.best} level${S.best>1?'s':''}`:'';
   const T={title:['Snowball Street','Your red team vs. the green gang. 3 hits knocks a kid flat. 12 levels, and both teams get bigger every level.',S.level>1?'Continue level '+S.level:'Play'],
